@@ -2,7 +2,7 @@
 
 Films by olixstudios, drawn, scored and animated in code with Claude. They are here to look at; please do not repost them. The characters are free to use in films of your own: see [CREDITS.md](CREDITS.md).
 
-![Fourteen films, one picture each](assets/gallery.jpg)
+![Sixteen films, one picture each](assets/gallery.jpg)
 
 | | Film | Look | Length |
 |---|---|---|---|
@@ -20,5 +20,9 @@ Films by olixstudios, drawn, scored and animated in code with Claude. They are h
 | 12 | Say Cheese! ([source](examples/say-cheese/)) | Rubber hose | 34 s |
 | 13 | The Matchbox Tiger ([source](examples/the-matchbox-tiger/)) | Matchbox print | 33 s |
 | 14 | Five More Minutes, made with this plugin | Rubber hose | 36 s |
+| 15 | The Net, made with this plugin from an old clip and a few words | Cut paper | 34 s |
+| 16 | Sukoon ([source](examples/sukoon/)) | A real desk | 35 s |
 
-Also in [examples/](examples/): *[Sukoon](examples/sukoon/)*, 35 s, a mouse who steals a biscuit from a real desk; *[Begin](examples/begin/)*, a bear in a photographed mug; and *[The Whale](examples/the-whale/)*, a loop. Pictures run left to right, seven to a row.
+Also in [examples/](examples/): *[Begin](examples/begin/)*, a bear in a photographed mug, and *[The Whale](examples/the-whale/)*, a loop. Pictures run left to right, eight to a row.
+
+*The Net* began with a 1919 cartoon, now in the public domain, and the words "hot summer nights in India". The plugin thought of the story, designed Pappu and his mosquito, and drew, scored and animated it in about half an hour; the person only chose, and asked for two small fixes.
