@@ -76,3 +76,15 @@ def test_the_guide_only_names_calls_that_exist():
     known = set(dir(chalkshorts)) | set(dir(sound)) | set(dir(Canvas)) | set(dir(Film)) | {"fn", "score", "main"}
     named = set(re.findall(r"`(?:c\.|film\.|with c\.|b\.)?([a-z_]+)\(", guide)) - {"Band"}
     assert named <= known | {"add"}, named - known
+
+
+def test_a_loud_film_stays_under_the_peak_when_it_is_compressed(tmp_path):
+    from chalkshorts.film import SAFE
+    from chalkshorts.sound import Band, cymbal, master, thud
+    b = Band(4)
+    for k in range(16):
+        b.add(thud(1.), .25 * k, 1.), b.add(cymbal(.6), .25 * k, .8)
+    master(b.room(.12, .45)[:4 * 48000], 4, tmp_path / "a.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-i", str(tmp_path / "a.wav"), "-af", SAFE, "-c:a", "aac", "-b:a", "256k", str(tmp_path / "a.m4a")], check=True)
+    err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(tmp_path / "a.m4a"), "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr
+    assert float(err.split("Peak:")[-1].split()[0]) <= -.8

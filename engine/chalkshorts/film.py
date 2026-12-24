@@ -16,6 +16,8 @@ from .motion import FPS, sin
 
 W, H = 1080, 1920
 STORE = {}
+# the wav is limited sample by sample, and a compressed copy can still jump over it between samples: this one looks four times as finely
+SAFE = "aresample=192000,alimiter=limit=0.74:attack=2:release=60:level=false,aresample=48000"
 font = lru_cache(None)(lambda size: ImageFont.truetype(FONT, size))
 
 
@@ -196,7 +198,7 @@ class Film:
     def render(self):
         """name.mp4, the master, and name-upload.mp4, a lighter copy to post."""
         wav = self.sound()
-        enc = lambda crf, path, *more: ["-map", "0:v", "-map", "1:a", "-vf", "fps=24,format=yuv420p", "-c:v", "libx264", "-crf", crf, *more, "-preset", "medium", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(path)]
+        enc = lambda crf, path, *more: ["-map", "0:v", "-map", "1:a", "-vf", "fps=24,format=yuv420p", "-c:v", "libx264", "-crf", crf, *more, "-preset", "medium", "-af", SAFE, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(path)]
         ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-framerate", str(FPS), "-i", "-", "-i", str(wav),
                                *enc("19", self._path(f"{self.name}.mp4")), *enc("26", self._path(f"{self.name}-upload.mp4"), "-maxrate", "10M", "-bufsize", "20M")], stdin=subprocess.PIPE)
         for f, a in enumerate(self._pool(_full, range(self.frames))):
