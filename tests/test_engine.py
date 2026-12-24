@@ -137,3 +137,46 @@ def test_clean_leaves_no_trace(tmp_path):
     clean(tmp_path / "a.jpg", tmp_path / "b.png")
     b = Image.open(tmp_path / "b.png")
     assert b.size == (40, 60) and not b.getexif() and not b.info
+
+
+# ---------- cut paper ----------
+def test_only_a_changed_piece_is_cut_again(tmp_path):
+    from chalkshorts.paper import Cut, Pieces, circle
+    helper = lambda r: Cut(80, 80).add(circle(40, 40, r), "#FF0000").done()
+    a = Pieces({"dot": lambda: helper(20), "ring": lambda: helper(30)}, tmp_path)
+    b = Pieces({"dot": lambda: helper(20), "ring": lambda: helper(31)}, tmp_path)
+    assert a.key("dot") == b.key("dot") and a.key("ring") != b.key("ring")
+    first = a["dot"].tobytes()
+    assert len(list(tmp_path.glob("dot.*.png"))) == 1 and Pieces(a.cuts, tmp_path)["dot"].tobytes() == first
+
+
+def test_a_changed_helper_is_noticed(tmp_path):
+    from chalkshorts.paper import Pieces
+    one, two = {}, {}
+    exec("def h(): return 1\ndef cut(): return h()", one), exec("def h(): return 2\ndef cut(): return h()", two)
+    assert Pieces({"a": one["cut"]}, tmp_path).key("a") != Pieces({"a": two["cut"]}, tmp_path).key("a")
+
+
+def test_words_keep_their_anchor(tmp_path):
+    from chalkshorts.paper import PaperFilm
+    f = PaperFilm("t", 1, [(0, lambda p: None)], {}, words=[("Hello.", 0, None, 540, 400, 90, "#C8362F", 6, "#FBF3E4")], out=tmp_path)
+    im, at = f.pieces["t0"]
+    again = PaperFilm("t", 1, [(0, lambda p: None)], {}, words=f.words, out=tmp_path).pieces["t0"]
+    assert again[1] == at and again[0].tobytes() == im.tobytes()
+    assert (f.draw(6)[300:420, 400:700].max((0, 1)) > 100).any()
+
+
+def test_a_loops_tail_is_laid_over_its_start(tmp_path):
+    from chalkshorts.sound import SR, Band, bell
+    import wave
+    def score():
+        b = Band(4)
+        b.add(bell(80), 1.8, .5)
+        return b.room(.1, .4)
+    from chalkshorts.paper import PaperFilm
+    def start(loop):
+        w = wave.open(str(PaperFilm("t", 2, [(0, lambda p: None)], {}, score, out=tmp_path, loop=loop).sound()))
+        y = np.abs(np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2)[:, 0].astype(float))
+        assert w.getnframes() == 2 * w.getframerate()
+        return y[: w.getframerate() // 5].mean() / y.max()
+    assert start(True) > .05 and start(False) < .005

@@ -24,6 +24,7 @@ def test_frames(name):
     global FILM
     ref, FILM = json.loads((REF / f"{name}.json").read_text()), film_of(name)
     z = np.load(REF / f"{name}.npz")
+    FILM.before()
     with get_context("fork").Pool(4) as pool:
         got = pool.map(job, [int(f) for f in ref["frames"]], chunksize=2)
     far = [f for f, (_, s), r in zip(ref["frames"], got, z["small"]) if np.abs(s.astype(int) - r).mean() > 1.5]
@@ -47,3 +48,8 @@ def test_no_example_reaches_into_another():
     for d in (ROOT / "examples").iterdir():
         for p in d.glob("*.py"):
             assert "examples" not in p.read_text(), p
+
+
+def test_the_loop_has_no_seam():
+    film = film_of("the-whale")
+    assert film.loop and .5 < film.seam() < 1.6

@@ -188,7 +188,7 @@ def crowd(d, seed=5, claps=95):
     return y * np.minimum(1, t / .12) * np.clip((d - t) / (d * .55), 0, 1)
 
 
-def master(y, LENGTH, path):
+def master(y, LENGTH, path, loop=False):
     """An old print has an old soundtrack; then to -15.5 LUFS. Shared by every rubber-hose film."""
     n = np.random.default_rng(9)
     y = sosfilt(butter(2, [70, 9000], "bandpass", fs=SR, output="sos"), y, axis=0)
@@ -201,7 +201,8 @@ def master(y, LENGTH, path):
     peak = np.abs(y).max()
     y = y + (peak * (.0022 * hiss / hiss.std() + .035 * dust / np.abs(dust).max()))[:, None]
     t = np.arange(len(y)) / SR
-    y *= (np.minimum(1, t / .05) * np.clip((LENGTH - t) / .5, 0, 1))[:, None]
+    if not loop:
+        y *= (np.minimum(1, t / .05) * np.clip((LENGTH - t) / .5, 0, 1))[:, None]
     y /= np.abs(y).max()
     raw = ["-f", "f64le", "-ar", str(SR), "-ac", "2", "-i", "-"]
     probe = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *raw, "-af", "ebur128", "-f", "null", "-"], input=y.tobytes(), capture_output=True).stderr.decode()
@@ -265,3 +266,16 @@ def hinge(up=True):
     t = secs(.42)
     f = np.interp(t, [0, .2, .42], [520, 760, 690] if up else [700, 600, 430])
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * (.5 + .5 * np.sin(2 * np.pi * 43 * t)) * env(t, .42, .04, .1)
+
+
+def level(y, path, loop=False, lufs=-16):
+    """The master for paper: nothing old about it, only a fade at the end and an even loudness."""
+    if not loop:
+        n = int(.4 * SR)
+        y[-n:] *= np.linspace(1, 0, n)[:, None]
+    y = y / np.abs(y).max()
+    raw = ["-f", "f64le", "-ar", str(SR), "-ac", "2", "-i", "-"]
+    probe = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *raw, "-af", "ebur128", "-f", "null", "-"], input=y.tobytes(), capture_output=True).stderr.decode()
+    gain = lufs - float([l for l in probe.splitlines() if l.strip().startswith("I:")][-1].split()[1])
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *raw, "-af", f"volume={gain}dB,alimiter=limit=0.82:attack=3:release=90:level=false", str(path)], input=y.tobytes(), check=True)
+    print(f"{len(y) / SR:.2f} s, gain {gain:.1f} dB")

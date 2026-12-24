@@ -10,7 +10,8 @@ name = sys.argv[1]
 film = film_of(name)
 p = REF / f"{name}.json"
 old = json.loads(p.read_text()) if p.exists() else {}
-frames = [int(f) for f in old.get("frames", np.linspace(3, film.frames - 4, 24).astype(int))]
+frames = [int(f) for f in old.get("frames", np.linspace(3, film.frames - 4, 16).astype(int))]
+film.before()
 film.out = Path(tempfile.mkdtemp())
 draws = {f: film.draw(f) for f in frames}
 old.update(versions=versions(), wav=fingerprint(np.frombuffer(film.sound().read_bytes(), np.uint8)), frames={str(f): fingerprint(a) for f, a in draws.items()})

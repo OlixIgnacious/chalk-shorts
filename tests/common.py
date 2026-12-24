@@ -9,7 +9,7 @@ REF = ROOT / "tests/reference"
 sys.path.insert(0, str(ROOT / "engine"))
 
 fingerprint = lambda a: hashlib.sha256(a.tobytes()).hexdigest()
-small = lambda a: a.reshape(192, 10, 108, 10, 3).mean((1, 3)).round().astype(np.uint8)
+small = lambda a: a.reshape(a.shape[0] // 10, 10, a.shape[1] // 10, 10, 3).mean((1, 3)).round().astype(np.uint8)
 
 
 def versions():
