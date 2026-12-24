@@ -1,6 +1,6 @@
 """Every example still draws what it drew when it was approved.
 
-On the machine and library versions the reference was made with, frames must match to the last bit. Anywhere else a font or an edge may land
+On the kind of machine and the library versions the reference was made with, frames must match to the last bit. Anywhere else a font or an edge may land
 a hair differently, so small copies are compared instead."""
 import json
 import tempfile
@@ -8,7 +8,7 @@ from multiprocessing import get_context
 from pathlib import Path
 import numpy as np
 import pytest
-from common import ROOT, REF, film_of, fingerprint, small, versions
+from common import ROOT, REF, film_of, fingerprint, levels, small, versions
 
 NAMES = sorted(p.stem for p in REF.glob("*.json"))
 FILM = None
@@ -38,10 +38,11 @@ def test_frames(name):
 def test_sound(name):
     ref, film = json.loads((REF / f"{name}.json").read_text()), film_of(name)
     film.out = Path(tempfile.mkdtemp())
-    wav = film.sound().read_bytes()
-    assert len(wav) > 48000 * 2 * 2 * film.length * .99
+    path = film.sound()
+    got, want = np.array(levels(path)), np.array(ref["levels"])
+    assert got.shape == want.shape and np.abs(got - want).max() < 1.5
     if versions() == ref["versions"]:
-        assert fingerprint(np.frombuffer(wav, np.uint8)) == ref["wav"]
+        assert fingerprint(np.frombuffer(path.read_bytes(), np.uint8)) == ref["wav"]
 
 
 def test_no_example_reaches_into_another():

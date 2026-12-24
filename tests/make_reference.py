@@ -4,7 +4,7 @@ import sys
 import tempfile
 from pathlib import Path
 import numpy as np
-from common import REF, film_of, fingerprint, small, versions
+from common import REF, film_of, fingerprint, levels, small, versions
 
 name = sys.argv[1]
 film = film_of(name)
@@ -14,6 +14,7 @@ frames = [int(f) for f in old.get("frames", np.linspace(3, film.frames - 4, 16).
 film.before()
 film.out = Path(tempfile.mkdtemp())
 draws = {f: film.draw(f) for f in frames}
-old.update(versions=versions(), wav=fingerprint(np.frombuffer(film.sound().read_bytes(), np.uint8)), frames={str(f): fingerprint(a) for f, a in draws.items()})
+wav = film.sound()
+old.update(versions=versions(), wav=fingerprint(np.frombuffer(wav.read_bytes(), np.uint8)), levels=levels(wav), frames={str(f): fingerprint(a) for f, a in draws.items()})
 (REF / f"{name}.json").write_text(json.dumps(old, indent=1) + "\n")
 np.savez_compressed(REF / f"{name}.npz", frames=np.array(frames), small=np.array([small(a) for a in draws.values()]))
