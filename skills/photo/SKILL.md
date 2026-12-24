@@ -13,6 +13,6 @@ If `${CLAUDE_PLUGIN_DATA}/venv` does not exist, follow the setup skill first.
 2. **Pitch.** Three ideas made of what is really in the picture, 20 to 38 seconds. **Wait for a choice.** Then
    `sh "${CLAUDE_PLUGIN_ROOT}/scripts/new.sh" "${CLAUDE_PLUGIN_ROOT}" "${CLAUDE_PLUGIN_DATA}" "shorts/<name>"`, and write the story to its `idea.md`, saying that the look is a photo.
 3. **The map.** Animator: clean the photo, trace what the story needs, and make `check.png`. Show it, and ask whether the outlines and the blurring are right. **Wait for a yes.**
-4. **Stills, storyboard, music and timing, render**: go on as in `${CLAUDE_PLUGIN_ROOT}/skills/make/SKILL.md`, from step 3 there.
+4. **Stills, storyboard, music and timing, render**: go on as in `${CLAUDE_PLUGIN_ROOT}/skills/make/SKILL.md`, from its Stills step.
 
 Remind the person, before they post it, that their room will be public.

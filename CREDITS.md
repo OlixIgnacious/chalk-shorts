@@ -5,16 +5,18 @@
   project's code. No recording is used.
 
 - *The Snore*: Haydn, Symphony No. 94, second movement, 1791, and Brahms, Lullaby, Op. 49 No. 4, 1868. *The Whale*: Satie, Gymnopedie No. 1, 1888. All public domain, arranged here; no recording is used.
-- *Begin*: our own.
+- *Begin* and *The Matchbox Tiger*: our own.
 
 ## Photographs
 - *Begin*: "Begin.", from Unsplash, CC0, by way of [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Begin._(Unsplash).jpg).
 
 ## Fonts
-- Instrument Serif Italic, SIL Open Font License 1.1. The licence is beside the font, in `engine/chalkshorts/fonts/OFL.txt`.
+- Instrument Serif Italic, Hind Bold (for Hindi) and Zilla Slab Bold, all SIL Open Font License 1.1. Their licences are beside them in `engine/chalkshorts/fonts/`.
 
 ## Characters
-Fox, Mouse, Whale, Bear, Hare, Hedgehog, Snail, Mina and Grandma, in ink and in paper, are original to this project, © olixstudios, under Creative Commons Attribution 4.0 (CC BY 4.0): use them in your own films, change them,
+Fox, Mouse, Whale, Bear, Hare, Hedgehog, Snail, Mina, Grandma and the matchbox Tiger and Elephant, in every look, are original to this project, © olixstudios, under Creative Commons Attribution 4.0 (CC BY 4.0): use them in your own films, change them,
 earn from them, and credit "characters from chalk-shorts by olixstudios". The finished films linked from this project are not covered by that; please do not repost them.
+
+The matchbox labels are invented; no real brand's name or picture is used.
 
 The code is under the Apache License 2.0.

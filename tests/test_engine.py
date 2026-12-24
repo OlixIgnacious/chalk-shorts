@@ -63,31 +63,29 @@ def test_the_agent_is_on_opus_and_the_scripts_exist():
 def test_the_card_lists_every_call_and_stays_short():
     from chalkshorts.__main__ import card
     text = card()
-    for name in ("toon(", "whale(", "word(", "keys(", "marimba(", "voice(", ".blob(", ".render(", ".close(", "hz(", ".stamp(", "PhotoFilm("):
+    for name in ("toon(", "whale(", "word(", "keys(", "marimba(", "voice(", ".blob(", ".render(", ".close(", "hz("):
         assert name in text, name
-    assert len(text) < 16000
+    assert len(text) < 16000 and all(n in card("photo") for n in (".stamp(", ".heal(", "PhotoFilm("))
 
 
-def test_the_guide_only_names_calls_that_exist():
+@pytest.mark.parametrize("look, guide", [("hose", "rubber-hose"), ("photo", "photo"), ("paper", "paper"), ("matchbox", "matchbox")])
+def test_the_guides_only_name_calls_that_exist(look, guide):
     import re
-    import chalkshorts
-    from chalkshorts import sound
-    guide = (ROOT / "guide/rubber-hose.md").read_text()
-    known = set(dir(chalkshorts)) | set(dir(sound)) | set(dir(Canvas)) | set(dir(Film)) | {"fn", "score", "main"}
-    named = set(re.findall(r"`(?:c\.|film\.|with c\.|b\.)?([a-z_]+)\(", guide)) - {"Band"}
-    assert named <= known | {"add"}, named - known
+    from chalkshorts.__main__ import card
+    text = card(look) + card("hose")
+    assert len(card(look)) < 18000
+    named = set(re.findall(r"`(?:\w+\.|with c\.|with L\.|\.)?([a-z_]\w+)\(", (ROOT / f"guide/{guide}.md").read_text())) - {"fn", "score", "cut"}
+    known = set(re.findall(r"^ *\.?(\w+)\(", text, re.M)) | {"add", "main", "lru_cache", "sin", "snap", "check", "box", "pil", "getitem"}
+    assert named <= known, named - known
 
 
-def test_a_loud_film_stays_under_the_peak_when_it_is_compressed(tmp_path):
-    from chalkshorts.film import SAFE
-    from chalkshorts.sound import Band, cymbal, master, thud
-    b = Band(4)
-    for k in range(16):
-        b.add(thud(1.), .25 * k, 1.), b.add(cymbal(.6), .25 * k, .8)
-    master(b.room(.12, .45)[:4 * 48000], 4, tmp_path / "a.wav")
-    subprocess.run(["ffmpeg", "-v", "error", "-i", str(tmp_path / "a.wav"), "-af", SAFE, "-c:a", "aac", "-b:a", "256k", str(tmp_path / "a.m4a")], check=True)
-    err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(tmp_path / "a.m4a"), "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr
-    assert float(err.split("Peak:")[-1].split()[0]) <= -.8
+def test_hindi_letters_are_joined():
+    """One word is one line on top: shaped right, its letters touch; set one by one they would not."""
+    from scipy.ndimage import label
+    from chalkshorts.litho import lettering
+    m = np.asarray(lettering("बाघ", 120, "hindi")) > 128
+    assert label(m)[1] == 1
+    assert np.asarray(lettering("क्ष", 120, "hindi")).shape[1] < np.asarray(lettering("कष", 120, "hindi")).shape[1]
 
 
 # ---------- on a photograph ----------

@@ -212,6 +212,43 @@ def master(y, LENGTH, path, loop=False):
     print(f"{LENGTH:.2f} s, gain {gain:.1f} dB")
 
 
+# ---------- a band from the bazaar ----------
+_pitch = lambda m: 440 * 2 ** ((m - 69) / 12)
+band = lambda y, lo, hi: sosfilt(butter(2, (lo, hi), "band", fs=SR, output="sos"), y)
+_air, _air2 = np.random.default_rng(5), np.random.default_rng(8)
+
+
+def fresh():
+    """Call this first in a score that uses the players below: their breath is noise, and this makes it the same noise every time."""
+    global _air, _air2
+    _air, _air2 = np.random.default_rng(5), np.random.default_rng(8)
+
+
+def tanpura(m, d=4.5):
+    t = secs(d); f = _pitch(m); return sum(np.sin(2 * np.pi * f * k * t * (1 + 2e-5 * k * k)) * np.exp(-t / (2.6 / k ** .35)) * (.35 + .65 * np.exp(-((t * 5 - k * .55) ** 2) / 9)) / k ** .62 for k in range(1, 19)) * np.minimum(1, t / .012) * np.minimum(1, (d - t) / .4) / 4
+def santoor(m): return pluck(m) * .7 + glock(m)[:len(pluck(m))] * .22
+def na(v=1.): t = secs(.5); return v * (sum(a * np.sin(2 * np.pi * _pitch(62) * k * t) * np.exp(-t / u) for k, a, u in ((1, .25, .05), (2, 1, .16), (3, .55, .10), (4, .25, .06))) + .5 * band(_air.standard_normal(len(t)), 2000, 7000) * np.exp(-t / .006))
+def ge(v=1.): t = secs(.7); f = 78 + 40 * np.exp(-((t - .09) / .07) ** 2) + 30 * np.exp(-t / .012); return v * 1.5 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .2) * np.minimum(1, t / .002)
+def te(v=1.): t = secs(.12); return v * .7 * band(_air.standard_normal(len(t)), 500, 2600) * np.exp(-t / .018)
+def dhol(v=1.): t = secs(.6); return v * (1.7 * np.sin(2 * np.pi * np.cumsum(58 + 70 * np.exp(-t / .03)) / SR) * np.exp(-t / .16) + .35 * band(_air.standard_normal(len(t)), 300, 1800) * np.exp(-t / .025))
+def manjira(v=1.): t = secs(1.4); return v * sum(np.sin(2 * np.pi * f * t) * np.exp(-t / u) for f, u in ((3150, .5), (3172, .5), (5230, .3), (7410, .2))) / 4
+def rise(d, lo, hi, p=2.): t = secs(d); return band(_air.standard_normal(len(t)), lo, hi) * (t / d) ** p * np.minimum(1, (d - t) / .02)
+def harm(m, d, v=1., low=False):
+    """A harmonium reed pair: buzzy, a little out with itself, breathing with the bellows."""
+    t = secs(d + .06); f = _pitch(m); y = sum(np.sin(2 * np.pi * f * q * k * t + k * k) * g / k ** (.75 if k % 2 else 1.05) for q, g in ((1, 1), (1.0035, .8), (2.002, .35)) for k in range(1, 15) if f * q * k < 7500)
+    return v * .3 * y * np.minimum(1, t / .018) * np.minimum(1, (d + .06 - t) / .05) * (1 + .08 * np.sin(2 * np.pi * 5.3 * t))
+def bend(pts, d, v=1.):
+    """One reed pushed from note to note."""
+    t = secs(d); f = _pitch(np.interp(t / d, *zip(*pts))); ph = 2 * np.pi * np.cumsum(f) / SR; return v * .4 * sum(np.sin(k * ph) / k ** .8 for k in range(1, 12)) * np.minimum(1, t / .03) * np.minimum(1, (d - t) / .06)
+def tin(m=74, v=1.): t = secs(.7); return v * sum(a * np.sin(2 * np.pi * _pitch(m) * k * t) * np.exp(-t / u) for k, a, u in ((1, 1, .26), (2, .5, .13), (3, .25, .07)))
+def whistle(d=1.1): t = secs(d); w = 1 - .10 * np.exp(-t / .06); return (sum(np.sin(2 * np.pi * np.cumsum(f * w) / SR) for f in (622, 740, 932)) / 3 + .22 * band(_air2.standard_normal(len(t)), 900, 5000)) * np.minimum(1, t / .04) * np.minimum(1, (d - t) / .16)
+def chuff(v=1.): t = secs(.2); return v * band(_air2.standard_normal(len(t)), 500, 3800) * np.exp(-t / .045) * np.minimum(1, t / .006)
+def crackle(v=1.): t = secs(.34); g = np.maximum(0, _air2.standard_normal(len(t) // 240 + 2)).repeat(240)[:len(t)]; return v * band(_air2.standard_normal(len(t)), 1600, 9000) * (.3 + g) * np.exp(-t / .12)
+def slap(v=1.): t = secs(.22); return v * (band(_air2.standard_normal(len(t)), 700, 6000) * np.exp(-t / .022) * 1.6 + np.sin(2 * np.pi * np.cumsum(90 + 120 * np.exp(-t / .02)) / SR) * np.exp(-t / .07))
+def water(d): t = secs(d); return (band(_air2.standard_normal(len(t)), 700, 7000) + .8 * band(_air2.standard_normal(len(t)), 180, 600)) * np.minimum(1, t / .03) * np.minimum(1, (d - t) / .3) * (1 + .25 * np.sin(2 * np.pi * 17 * t))
+def muffle(y): return band(y, 60, 620) * 1.7
+
+
 # ---------- voices ----------
 VOWEL = dict(i=(300, 2250, 2950), e=(500, 1800, 2500), a=(760, 1200, 2500), o=(480, 900, 2400), u=(330, 850, 2250))
 
