@@ -1,0 +1,8 @@
+{
+  "name": "chalk-shorts",
+  "description": "Hand-made animated Shorts, drawn in code",
+  "owner": { "name": "olixstudios" },
+  "plugins": [
+    { "name": "chalk-shorts", "source": "./", "description": "Hand-made animated Shorts, drawn in code: story, stills, storyboard, music and film." }
+  ]
+}

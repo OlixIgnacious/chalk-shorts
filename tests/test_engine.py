@@ -1,0 +1,60 @@
+import subprocess
+import numpy as np
+import pytest
+from common import ROOT
+from chalkshorts import ADV, STROKES, WHO, Canvas, Film, brush, snail, toon, wash, whale
+from chalkshorts import reference
+
+
+def grey(c):
+    c.s.flush()
+    return np.ndarray((c.H, c.s.get_stride()), np.uint8, c.s.get_data())[:, 1:c.W * 4:4].copy()
+
+
+def test_the_brush_has_every_capital_and_digit():
+    for a in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?.,'- ":
+        assert a in STROKES and a in ADV, a
+
+
+@pytest.mark.parametrize("who", [*WHO, "whale", "snail"])
+def test_a_gape_opens_and_shuts(who):
+    def draw(**k):
+        c = Canvas(ss=1)
+        wash(c, .6, .6)
+        {"whale": whale, "snail": snail}.get(who, lambda c, *a, **k: toon(c, who, *a, **k))(c, 540, 1300, 1., **k)
+        return grey(c)
+    shut, wide = draw(mouth="smile"), draw(mouth="gape")
+    assert (np.abs(shut.astype(int) - wide) > 60).sum() > 400
+
+
+def test_a_bite_never_covers_the_chin():
+    """The thing being eaten goes behind the lower lip: nothing of it shows below the mouth."""
+    def draw(bite):
+        c = Canvas(ss=1)
+        wash(c, .6, .6)
+        toon(c, "bear", 540, 1300, 1., mouth="gape", bite=bite)
+        return grey(c)
+    y = int(1300 - 432 + 66 + 74 * .72 + 8)                          # just under the lip
+    a, b = draw(lambda c: None), draw(lambda c: c.oval(0, 60, 70, 70, 1, 0))
+    assert (a != b).any() and (a[y:] == b[y:]).all()
+
+
+def test_reference_reads_cuts_and_pace(tmp_path):
+    """Three flat scenes with a bar that moves eight times a second."""
+    w, h, fps = 180, 320, 24
+    f = np.zeros((fps * 3, h, w, 3), np.uint8)
+    for i in range(len(f)):
+        f[i] = (40, 120, 220)[i // fps]
+        x = (i // 3 * 11) % (w - 40)
+        f[i, 100:220, x:x + 40] = 255 - f[i, 0, 0]
+    p = tmp_path / "a.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-", "-pix_fmt", "yuv420p", "-crf", "12", str(p)], input=f.tobytes(), check=True)
+    r = reference.read(p, tmp_path / "out")
+    assert [s["at"] for s in r["shots"]] == [0, 1, 2]
+    assert 7 <= r["drawings_a_second"] <= 9 and r["shape"] == "vertical" and not r["sound"]
+
+
+def test_the_agent_is_on_opus_and_the_scripts_exist():
+    assert "\nmodel: opus\n" in (ROOT / "agents/animator.md").read_text()
+    for s in ("setup.sh", "new.sh"):
+        assert (ROOT / "scripts" / s).exists()

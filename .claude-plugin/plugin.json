@@ -1,0 +1,9 @@
+{
+  "name": "chalk-shorts",
+  "version": "0.1.0",
+  "description": "Hand-made animated Shorts, drawn in code: a funny story in 1930s rubber hose with its own cast, music and timing, from an idea or in the spirit of a reference video.",
+  "keywords": ["animation", "shorts", "reels", "cartoon", "rubber-hose", "video"],
+  "author": { "name": "olixstudios" },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/OlixIgnacious/chalk-shorts"
+}
