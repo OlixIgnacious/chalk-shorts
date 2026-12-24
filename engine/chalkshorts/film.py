@@ -138,6 +138,20 @@ class Film:
         im.save(self._path(name))
         return self.out / name
 
+    def close(self, spots, name="close.png"):
+        """Hands and faces, large, side by side: spots is [(film time, x, y, width), ...], x and y the top left corner of a square."""
+        ims = []
+        for t, x, y, w in spots:
+            im = Image.fromarray(self.draw(int(round(t * FPS)))).crop((int(x), int(y), int(x + w), int(y + w))).resize((560, 560), Image.LANCZOS)
+            ImageDraw.Draw(im).text((10, 548), f"{t:.2f}", font=font(34), fill="#B23A2E", stroke_width=4, stroke_fill="#FBF3E4", anchor="ls")
+            ims.append(im)
+        n = min(4, len(ims))
+        out = Image.new("RGB", (n * 566 + 6, -(-len(ims) // n) * 566 + 6), "#FBF3E4")
+        for i, im in enumerate(ims):
+            out.paste(im, (6 + i % n * 566, 6 + i // n * 566))
+        out.save(self._path(name))
+        return self.out / name
+
     def board(self, pictures, name="storyboard.png", cols=5):
         """The storyboard: pictures is [(film time, "what happens"), ...]."""
         pw, ph, m, t = 324, 576, 18, 112
@@ -195,12 +209,14 @@ class Film:
         return self.out / f"{self.name}-upload.mp4"
 
     def main(self):
-        """film.py still 3.5 [7 ...] | sheet [from to step [name]] | player | sound | render"""
+        """film.py still 3.5 [7 ...] | sheet [from to step [name]] | close t,x,y,width [...] | player | sound | render"""
         a = sys.argv[1:]
         if a[:1] == ["still"] and len(a) > 1:
             print(*[self.still(float(t)) for t in a[1:]], sep="\n")
         elif a[:1] == ["sheet"]:
             print(self.sheet(*[float(x) for x in a[1:4]], **({"name": a[4]} if len(a) > 4 else {})))
+        elif a[:1] == ["close"] and len(a) > 1:
+            print(self.close([tuple(float(v) for v in q.split(",")) for q in a[1:]]))
         elif a[:1] in (["player"], ["sound"], ["render"]):
             print(getattr(self, a[0])())
         else:

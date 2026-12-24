@@ -2,7 +2,7 @@
 
 1080x1920, twelve drawings a second, black and white like a 1930s cartoon. Run Python with the film folder's own `./py`.
 A film is `film.py`, with `score.py` (the tune and `CUE`, every time in the film) and, if it helps, `sets.py`. `from chalkshorts import *` brings the calls below;
-the score uses `from chalkshorts.sound import *`. In `examples/say-cheese/`, `film.py` shows how things move.
+the score uses `from chalkshorts.sound import *`. `./py -m chalkshorts` lists every call with its arguments; you should not need the source. In `examples/say-cheese/`, `film.py` shows how things move.
 
 ## What makes these funny
 - One small want and one thing in the way. Somebody watching with the sound off gets it in the first second.
@@ -29,6 +29,8 @@ the score uses `from chalkshorts.sound import *`. In `examples/say-cheese/`, `fi
 - `mouth="gape"` drops the whole jaw; `jaw` (0 to 1) says how far, so it can open and shut over a few drawings. To eat something, `bite=fn(c)` draws it going in, from
   the middle of the mouth and tilted with the head; it goes behind the lower lip by itself. Bring it from in front, down to y about 60, then shut the mouth and gulp.
   Never paint a mouth over a face: if a face cannot do something, choose another pose.
+- Instruments go in `prop` or `behind`: `bass`, `fiddle`, `cymbal`, `cymbals`, `triangle`; `whale(tuba=True)`.
+- Holding: a grip hand closes round the side, handle or rim of a thing, or an arm hugs it to the body. An open hand under or beside a thing does not read as holding. Every glove that shows needs an arm that shows.
 - If `near` holds something, the thing goes in `prop`, at the same place as the hand. Fox's scarf and Hare's bow tie sit just under the chin and hide part of a gape.
 
 ## Movement
@@ -48,7 +50,7 @@ film = Film("name", LENGTH, [(0, scene_one), (2.5, scene_two)], score)
 if __name__ == "__main__":
     film.main()
 ```
-`./py film.py still 3.5 12` pictures · `./py film.py sheet 2 4 .0834` every drawing from 2 to 4 s · `./py film.py player` small frames against the sound, to open in a browser · `./py film.py render` the video.
+`./py film.py still 3.5 12` pictures · `./py film.py sheet 2 4 .0834` every drawing from 2 to 4 s · `./py film.py close 3.5,400,900,300` hands and faces enlarged (time, left, top, width) · `./py film.py player` small frames against the sound, to open in a browser · `./py film.py render` the video.
 `film.board([(0, "Monday, 6:00."), (2.5, "The clock rings.")])` the storyboard. Everything lands in `out/`.
 
 ## Before you call it done

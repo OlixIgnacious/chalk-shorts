@@ -89,6 +89,7 @@ WHO = dict(bear=dict(g=.20, belly=.86, w=136, top=-370, bot=-62, head=(24, -432)
 
 
 def spines(c, x, y, r0, r1, g=.12):
+    """A ring of hedgehog spines round (x, y), from r0 out to r1."""
     a = np.linspace(0, 2 * np.pi, 46, endpoint=False)
     q = np.where(np.arange(46) % 2, r0, r1 + 8 * np.sin(np.arange(46) * 2.1))
     c.shape(np.c_[x + np.cos(a) * q, y + np.sin(a) * q * .94], g)
@@ -147,7 +148,7 @@ def toon(c, who, x, y, s=1., flip=False, rot=0, eye="pie", mouth="smile", look=(
 
 
 def whale(c, x, y, s=1., flip=False, rot=0, eye="pie", mouth="smile", look=(.2, .02), near=None, far=None, tuba=False, sx=1., sy=1., cheeks=0, prop=None, dy=0):
-    """Sits on its own tail. The blowhole is at (20, -506)."""
+    """Sits on its own tail. The blowhole is at (20, -506). tuba=True puts one round it."""
     g = c.lid = .16
     eye, sx, sy, _ = c.alive(3, eye, sx, sy, (0, 0, 0))
     hand = lambda h, d: tuple(h or d) + (None,) * (5 - len(h or d))
@@ -251,15 +252,18 @@ def fiddle(c, o=0.):
 
 
 def cymbal(c, x, y, rot, k=1.):
+    """One cymbal, seen nearly edge on, held at its middle (x, y). 74 tall each way."""
     with c.at(x, y, k, rot):
         c.oval(0, 0, 24, 74, .86), c.oval(2, 0, 15, 54, .74, 0), c.oval(4, 0, 9, 20, .92, 5), c.swell([(-10, -48), (-14, -10), (-11, 30)], 6, WH)
 
 
 def cymbals(c):
+    """A pair, far apart, for hands at (192, -140) and (-124, -150)."""
     cymbal(c, 192, -140, 10), cymbal(c, -124, -150, -170)
 
 
 def triangle(c, x, y, k=1., rot=0, string=True):
+    """About 90 across, hanging from a string; hold it at (x, y - 84 * k)."""
     with c.at(x, y, k, rot):
         if string:
             c.line([(0, -46), (0, -84)], 3.5, bend=False)
@@ -268,6 +272,7 @@ def triangle(c, x, y, k=1., rot=0, string=True):
 
 
 def notes(c, spots):
+    """Music in the air: spots is ((x, y, size, rot, two joined or one), ...)."""
     for x, y, k, r, two in spots:
         with c.at(x, y, k, r):
             for u in ((0, 46) if two else (0,)):

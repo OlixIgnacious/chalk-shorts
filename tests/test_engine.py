@@ -58,3 +58,21 @@ def test_the_agent_is_on_opus_and_the_scripts_exist():
     assert "\nmodel: opus\n" in (ROOT / "agents/animator.md").read_text()
     for s in ("setup.sh", "new.sh"):
         assert (ROOT / "scripts" / s).exists()
+
+
+def test_the_card_lists_every_call_and_stays_short():
+    from chalkshorts.__main__ import card
+    text = card()
+    for name in ("toon(", "whale(", "word(", "keys(", "marimba(", "voice(", ".blob(", ".render(", ".close(", "hz("):
+        assert name in text, name
+    assert len(text) < 14000
+
+
+def test_the_guide_only_names_calls_that_exist():
+    import re
+    import chalkshorts
+    from chalkshorts import sound
+    guide = (ROOT / "guide/rubber-hose.md").read_text()
+    known = set(dir(chalkshorts)) | set(dir(sound)) | set(dir(Canvas)) | set(dir(Film)) | {"fn", "score", "main"}
+    named = set(re.findall(r"`(?:c\.|film\.|with c\.|b\.)?([a-z_]+)\(", guide)) - {"Band"}
+    assert named <= known | {"add"}, named - known
