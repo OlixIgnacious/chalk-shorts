@@ -5,10 +5,11 @@
   project's code. No recording is used.
 
 - *The Snore*: Haydn, Symphony No. 94, second movement, 1791, and Brahms, Lullaby, Op. 49 No. 4, 1868. *The Whale*: Satie, Gymnopedie No. 1, 1888. All public domain, arranged here; no recording is used.
-- *Begin* and *The Matchbox Tiger*: our own.
+- *Begin*, *Sukoon* and *The Matchbox Tiger*: our own.
 
 ## Photographs
 - *Begin*: "Begin.", from Unsplash, CC0, by way of [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Begin._(Unsplash).jpg).
+- *Sukoon*: a desk, photographed by olixstudios, all rights reserved; here so that the example runs, please do not use it for anything else. Names, brands and the screens have been painted out or blurred.
 
 ## Fonts
 - Instrument Serif Italic, Hind Bold (for Hindi) and Zilla Slab Bold, all SIL Open Font License 1.1. Their licences are beside them in `engine/chalkshorts/fonts/`.

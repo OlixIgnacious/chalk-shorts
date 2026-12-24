@@ -14,7 +14,7 @@ Then read the guide for the film's look, in `${CLAUDE_PLUGIN_ROOT}/guide/`, and 
 - `paper.md`, `matchbox.md` or `photo.md` as well, if the film is in that look; `paper.md` for any loop; `characters.md` when there is a new character.
 
 For the exact arguments of a call, run `./py -m chalkshorts hose`, `paper`, `matchbox` or `photo` in the film folder; do not read the engine's source. When you want to see how something is moved, read parts of the matching film in
-`${CLAUDE_PLUGIN_ROOT}/examples/`: `say-cheese` (rubber hose), `begin` (photo), `the-snore` and `the-whale` (paper, and a loop), `the-matchbox-tiger`.
+`${CLAUDE_PLUGIN_ROOT}/examples/`: `say-cheese` (rubber hose), `begin` and `sukoon` (photo), `the-snore` and `the-whale` (paper, and a loop), `the-matchbox-tiger`.
 
 - Do only the stage you were given. Never render a video unless you were told the person has approved it.
 - Work inside the film folder. Keep `idea.md` to the story as it now stands, and add what the person liked or disliked to `notes.md`.

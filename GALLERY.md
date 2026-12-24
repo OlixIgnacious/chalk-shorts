@@ -21,4 +21,4 @@ Films by olixstudios, drawn, scored and animated in code with Claude. They are h
 | 13 | The Matchbox Tiger ([source](examples/the-matchbox-tiger/)) | Matchbox print | 33 s |
 | 14 | Five More Minutes, made with this plugin | Rubber hose | 36 s |
 
-Also in [examples/](examples/): *Begin*, a cartoon on a photograph, and *The Whale*, a loop. Pictures run left to right, seven to a row.
+Also in [examples/](examples/): *[Sukoon](examples/sukoon/)*, 35 s, a mouse who steals a biscuit from a real desk; *[Begin](examples/begin/)*, a bear in a photographed mug; and *[The Whale](examples/the-whale/)*, a loop. Pictures run left to right, seven to a row.

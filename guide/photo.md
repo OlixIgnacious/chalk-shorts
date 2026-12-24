@@ -1,6 +1,6 @@
 # A cartoon living in a photograph
 
-Read `rubber-hose.md` first: the same cast, the same jokes and timing, in black and white ink on a colour photo. This is what is different. `examples/begin/` is a finished 12 s film.
+Read `rubber-hose.md` first: the same cast, the same jokes and timing, in black and white ink on a colour photo. This is what is different. `examples/begin/` is a finished 12 s film, `examples/sukoon/` a 35 s one with five views: read the parts you need.
 
 ## A photo that works
 One flat surface seen a little from above, one thing to hide behind or climb into, one or two small things to pick up, soft light. Better 3000 pixels wide or more. No people: ask for
