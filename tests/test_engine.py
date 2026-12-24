@@ -63,9 +63,9 @@ def test_the_agent_is_on_opus_and_the_scripts_exist():
 def test_the_card_lists_every_call_and_stays_short():
     from chalkshorts.__main__ import card
     text = card()
-    for name in ("toon(", "whale(", "word(", "keys(", "marimba(", "voice(", ".blob(", ".render(", ".close(", "hz("):
+    for name in ("toon(", "whale(", "word(", "keys(", "marimba(", "voice(", ".blob(", ".render(", ".close(", "hz(", ".stamp(", "PhotoFilm("):
         assert name in text, name
-    assert len(text) < 14000
+    assert len(text) < 16000
 
 
 def test_the_guide_only_names_calls_that_exist():
@@ -88,3 +88,52 @@ def test_a_loud_film_stays_under_the_peak_when_it_is_compressed(tmp_path):
     subprocess.run(["ffmpeg", "-v", "error", "-i", str(tmp_path / "a.wav"), "-af", SAFE, "-c:a", "aac", "-b:a", "256k", str(tmp_path / "a.m4a")], check=True)
     err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(tmp_path / "a.m4a"), "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr
     assert float(err.split("Peak:")[-1].split()[0]) <= -.8
+
+
+# ---------- on a photograph ----------
+def table(tmp_path):
+    """A white box on a brown table, with a dark mark on it."""
+    from PIL import Image
+    import json
+    a = np.full((2100, 1400, 3), (150, 100, 70), np.uint8)
+    a[900:1500, 400:900] = (235, 230, 220)
+    Image.fromarray(a).save(tmp_path / "p.png")
+    d = dict(photo="p.png", outlines=dict(box=[[390, 893], [520, 888], [650, 885], [780, 888], [910, 893], [913, 1000], [909, 1100], [914, 1200], [908, 1300], [911, 1400], [908, 1508], [780, 1512], [650, 1509], [520, 1512], [392, 1506], [388, 1400], [391, 1300], [386, 1200], [390, 1100], [387, 1000]]), views=dict(all=[100, 60, 1.]), light=dict(white=[650, 1200, 40]))
+    (tmp_path / "scene.json").write_text(json.dumps(d))
+    return tmp_path / "scene.json"
+
+
+def test_snap_finds_the_real_edge(tmp_path):
+    from chalkshorts.photo import Scene, snap
+    s = Scene(table(tmp_path))
+    pts, _ = snap(s.photo, s.outlines["box"], 24)
+    x, y = np.array(pts).T
+    side = (y > 1000) & (y < 1400)
+    assert np.abs(np.minimum(np.abs(x[side] - 400), np.abs(x[side] - 900))).max() < 3
+
+
+def test_a_character_stays_behind_what_it_hides_behind(tmp_path):
+    from chalkshorts.photo import Scene, Shot
+    s = Shot(Scene(table(tmp_path)), (100, 60, 1.), 0.)
+    before = s.im.copy()
+    s.toon(lambda c: toon(c, "bear", 900, 1500, 1.2), s.behind("box"))
+    inside = s.mask("box", 4) > .999
+    assert np.abs(s.im - before)[inside].max() < .02 and np.abs(s.im - before)[~inside].max() > .3
+
+
+def test_heal_takes_a_thing_away(tmp_path):
+    from chalkshorts.photo import Scene, Shot
+    s = Shot(Scene(table(tmp_path)), (100, 60, 1.), 0.)
+    s.heal("box", 0, 640)
+    assert np.abs(s.im[1100, 550] - np.array([150, 100, 70]) / 255).max() < .05
+
+
+def test_clean_leaves_no_trace(tmp_path):
+    from PIL import Image
+    from chalkshorts.photo import clean
+    im, e = Image.new("RGB", (60, 40), "red"), Image.Exif()
+    e[271], e[306], e[274] = "Phone", "2026:01:01 00:00:00", 6
+    im.save(tmp_path / "a.jpg", exif=e)
+    clean(tmp_path / "a.jpg", tmp_path / "b.png")
+    b = Image.open(tmp_path / "b.png")
+    assert b.size == (40, 60) and not b.getexif() and not b.info

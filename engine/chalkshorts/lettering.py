@@ -55,3 +55,16 @@ def brush(c, word, x, y, h, w=26, g=WH, rot=0, bounce=0, seed=0):
             c.raw(l, w + 13, K)
         for l in out:
             c.raw(l, w, g)
+
+
+def sign(c, text, x, y, h, w, g=K, rot=0, fit=None):
+    """Sign-writing for labels and boards: plain strokes, no edge, centred on (x, y), squeezed to fit a width if it must."""
+    k = h / 100
+    n = (sum(ADV[a] for a in text) - 26) * k
+    with c.at(x, y, 1, rot, sx=min(1, fit / n) if fit else 1):
+        p = -n / 2
+        for a in text:
+            for q in STROKES[a]:
+                l = np.array(q, float) * k + (p, -h / 2)
+                c.raw(curve(l) if len(l) > 2 else l, w, g)
+            p += ADV[a] * k

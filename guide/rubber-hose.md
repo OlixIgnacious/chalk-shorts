@@ -18,9 +18,10 @@ the score uses `from chalkshorts.sound import *`. `./py -m chalkshorts` lists ev
 `wash(c, top, bottom)` background, `glow`, `stars`, `moon`, `shade(c, x, y, w)` ground shadow (draw it before the character), `lines(c, x, y, r0, r1)` impact,
 `bg(c, "name", fn)` paints a set once, `camera(c, zoom, x, y)`, `shake(c, amount)`, `word(c, "BONK!", x, y, height, width, rot, at, seed, until)` big lettering that pops in.
 `brush(c, "MONDAY", x, y, height, width, grey, rot, bounce, seed)` draws capitals, digits and ! ? . , ' - only. A line of it is about .95 x height per letter: keep it under 900 wide.
+`sign(c, "BISCUITS", x, y, height, width, grey, rot, fit)` the same letters in plain strokes, for labels and boards.
 
 ## The cast
-`toon(c, who, x, y, s, flip, rot, eye, mouth, look, near, far, feet, head, prop, behind, sx, sy, dy)`; who is bear, fox, hare, mouse, hog, sleeper (bear in pyjamas). `whale(c, x, y, s, ...)`, `snail(c, x, y, s, ...)`.
+`toon(c, who, x, y, s, flip, rot, eye, mouth, look, near, far, feet, head, prop, behind, sx, sy, dy)`; who is bear, fox, hare, mouse, hog, sleeper (the bear, pale, for pyjamas: `prop=lambda d: pyjamas(d)`, nightcap and all). `whale(c, x, y, s, ...)`, `snail(c, x, y, s, ...)`.
 - x, y is the feet on the ground, facing right; `flip=True` faces left. Heights at s=1: bear 520, hare 600 with ears, fox 420, mouse 380, hog 270, whale 510.
 - `near`, `far` are the hands: `(x, y, bend, kind, angle)` in the character's own units, y up is negative, kind grip / open / point. Shoulders are at about 4/5 of body height. Keep a hand within reach (bear 260, others 200) or the arm turns to string.
 - eye: pie, wide, flat (unimpressed), shut (happy), squeeze, faint, sleep, peek. mouth: smile, open, o, flat, worry, frown, teeth, gape. `look=(dx, dy)` within about .42, or `look(x, y, target_x, target_y, flip)`.
@@ -50,7 +51,7 @@ film = Film("name", LENGTH, [(0, scene_one), (2.5, scene_two)], score)
 if __name__ == "__main__":
     film.main()
 ```
-`./py film.py still 3.5 12` pictures · `./py film.py sheet 2 4 .0834` every drawing from 2 to 4 s · `./py film.py close 3.5,400,900,300` hands and faces enlarged (time, left, top, width) · `./py film.py player` small frames against the sound, to open in a browser · `./py film.py render` the video.
+`./py film.py still 3.5 12` pictures · `./py film.py sheet 2 4 .0834` every drawing from 2 to 4 s · `./py film.py close 3.5,400,900,300` hands and faces enlarged (time, then left, top and width in the finished frame) · `./py film.py player` small frames against the sound, to open in a browser · `./py film.py render` the video.
 `film.board([(0, "Monday, 6:00."), (2.5, "The clock rings.")])` the storyboard. Everything lands in `out/`.
 
 ## Before you call it done

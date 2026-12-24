@@ -1,11 +1,11 @@
 """Every call a film can use, one line each: ./py -m chalkshorts"""
 import inspect
-from . import canvas, cast, draw, film, lettering, motion, sound
+from . import canvas, cast, draw, film, lettering, motion, photo, sound
 
 
 def card():
     out = []
-    for m in (motion, draw, lettering, cast, canvas, film, sound):
+    for m in (motion, draw, lettering, cast, canvas, film, sound, photo):
         out.append(f"\n{m.__name__.split('.')[-1]}: {(m.__doc__ or '').split('. ')[0].split(chr(10))[0]}")
         for n, o in vars(m).items():
             if n.startswith(("_", "h_")) or getattr(o, "__module__", m.__name__ if n == "hz" else "") != m.__name__ or not callable(o):
