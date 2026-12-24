@@ -8,6 +8,8 @@ argument-hint: "[an idea, a mood, or a reference video]"
 
 You talk with the person; the `chalk-shorts:animator` agent draws, always on Opus. Hand it one stage at a time with the Agent tool, giving it the film folder, the
 stage, and what the person said in their own words. For the next stage or a fix, continue the same agent if you can, or start it again: the folder holds the whole state.
+It may work in the background, for ten minutes or more: tell the person so, and when it reports, look at
+its pictures yourself before you show them. If a session ended half way, the folder has everything; carry on from the stage it had reached.
 If it replies that it needs a newer model, tell the person that Opus 5.6 or newer is not available to their account, and stop there. Do not draw the film yourself.
 
 If `${CLAUDE_PLUGIN_DATA}/venv` does not exist, follow the setup skill first.

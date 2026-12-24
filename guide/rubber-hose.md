@@ -55,6 +55,6 @@ if __name__ == "__main__":
 `film.board([(0, "Monday, 6:00."), (2.5, "The clock rings.")])` the storyboard. Everything lands in `out/`.
 
 ## Before you call it done
-Look at every still full size, then crop to hands, feet and faces and look again. Hands need a clear hold on what they hold; arms join at the shoulder; nothing floats; feet have a shadow; no limb crosses a face; words are inside
-x 65-1015, y 270-1250. For movement, make a sheet of every drawing round each action. Fix what looks wrong and look again.
+Look at every still full size, then crop to hands, feet and faces and look again. Hands need a clear hold on what they hold; arms join at the shoulder; nothing floats; feet have a shadow; no limb crosses a face; words, and the face that carries the
+last joke, are inside x 65-1015, y 270-1250: lower down, the app's own caption lies over them. A thing that is swung stays inside the frame. For movement, make a sheet of every drawing round each action. Fix what looks wrong and look again.
 Go through every drawing where something touches a face or changes hands: that is where pictures break, and a sheet at one frame a second will not show it.

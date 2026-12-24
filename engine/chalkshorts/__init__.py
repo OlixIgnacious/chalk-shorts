@@ -7,4 +7,4 @@ from .lettering import ADV, STROKES, brush, sign
 from .motion import FPS, arc, cos, ease, keys, look, mix, pi, pop, ring, sin, u
 from .shapes import K, WH, curve, smooth
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
