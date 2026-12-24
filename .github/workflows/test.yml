@@ -1,0 +1,36 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install what setup asks for
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -q && sudo apt-get install -y -q ffmpeg pkg-config libcairo2-dev build-essential python3-dev python3-venv
+          else brew install -q ffmpeg pkg-config cairo; fi
+      - name: Set up the plugin as a new person would
+        run: sh scripts/setup.sh "$PWD" "$RUNNER_TEMP/data" install
+      - name: Start a film
+        run: |
+          sh scripts/new.sh "$PWD" "$RUNNER_TEMP/data" "$RUNNER_TEMP/my films/test"
+          cp examples/say-cheese/*.py "$RUNNER_TEMP/my films/test/"
+          cd "$RUNNER_TEMP/my films/test" && ./py film.py still 4.7 && ./py film.py sheet 0 4 0.5
+      - name: Tests
+        run: |
+          "$RUNNER_TEMP/data/venv/bin/python" -m pip --version >/dev/null 2>&1 || "$RUNNER_TEMP/data/venv/bin/python" -m ensurepip
+          "$RUNNER_TEMP/data/venv/bin/python" -m pip install -q pytest
+          "$RUNNER_TEMP/data/venv/bin/python" -m pytest -q tests
